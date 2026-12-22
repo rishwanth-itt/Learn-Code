@@ -1,0 +1,6 @@
+# Copy this file to config/application-local.properties and enter your local MySQL credentials.
+# config/application-local.properties is gitignored so passwords are never committed.
+
+spring.datasource.url=jdbc:mysql://localhost:3306/teaworks?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+spring.datasource.username=root
+spring.datasource.password=YOUR_MYSQL_PASSWORD_HERE

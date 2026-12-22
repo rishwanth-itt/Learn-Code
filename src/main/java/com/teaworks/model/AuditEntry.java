@@ -1,0 +1,41 @@
+package com.teaworks.model;
+
+public record AuditEntry(
+        AuditAction action,
+        String entityName,
+        String entityId,
+        Long pluckerId,
+        String oldValue,
+        String newValue,
+        Long performedBy,
+        String reason
+) {
+    public static AuditEntry forLogin(long userId, String username) {
+        return new AuditEntry(
+                AuditAction.LOGIN, "users", String.valueOf(userId),
+                null, null, "Logged in: " + username, userId, "User login"
+        );
+    }
+
+    public static AuditEntry forAccountLock(long userId, String username, int attempts) {
+        return new AuditEntry(
+                AuditAction.ACCOUNT_LOCK, "users", String.valueOf(userId),
+                null, "locked=false", "locked=true (attempts=" + attempts + ")",
+                userId, "Exceeded failed login limit for " + username
+        );
+    }
+
+    public static AuditEntry forUserChange(
+            AuditAction action,
+            long targetUserId,
+            String oldValue,
+            String newValue,
+            long performedBy,
+            String reason
+    ) {
+        return new AuditEntry(
+                action, "users", String.valueOf(targetUserId),
+                null, oldValue, newValue, performedBy, reason
+        );
+    }
+}

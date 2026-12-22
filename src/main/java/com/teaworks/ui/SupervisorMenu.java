@@ -1,0 +1,43 @@
+package com.teaworks.ui;
+
+import com.teaworks.model.User;
+import org.springframework.stereotype.Component;
+
+@Component
+public class SupervisorMenu {
+
+    private final SecretChangePrompt secretChangePrompt;
+
+    public SupervisorMenu(SecretChangePrompt secretChangePrompt) {
+        this.secretChangePrompt = secretChangePrompt;
+    }
+
+    public void show(User supervisor, ConsoleReader reader) {
+        boolean running = true;
+        while (running) {
+            System.out.println("\n------- SUPERVISOR MENU (" + supervisor.getFullName() + ") -------");
+            System.out.println("1. Open Work Day & Roll Call [Day 4]");
+            System.out.println("2. Assign Fields [Day 4]");
+            System.out.println("3. Enter Weighment [Day 5]");
+            System.out.println("4. Correct Same-Day Weighment [Day 5]");
+            System.out.println("5. Close Day [Day 4]");
+            System.out.println("6. Change Own Password");
+            System.out.println("7. Logout");
+            int choice = reader.readInt("Enter choice: ");
+            running = handleChoice(choice, supervisor, reader);
+        }
+    }
+
+    private boolean handleChoice(int choice, User supervisor, ConsoleReader reader) {
+        switch (choice) {
+            case 1, 2, 3, 4, 5 -> System.out.println("This module will be enabled in the upcoming days.");
+            case 6 -> secretChangePrompt.run(supervisor, reader);
+            case 7 -> {
+                System.out.println("Logged out.");
+                return false;
+            }
+            default -> System.out.println("Invalid choice. Try again.");
+        }
+        return true;
+    }
+}

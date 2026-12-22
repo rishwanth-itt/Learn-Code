@@ -1,0 +1,19 @@
+# Build & IDE
+target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local secrets & database config
+config/application-local.properties
+
+# Python venv & exports
+.venv/
+exports/
+*.log
