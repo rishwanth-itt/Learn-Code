@@ -34,4 +34,10 @@ public class AuditService {
                 AuditEntry.forUserChange(action, targetUserId, oldValue, newValue, performedBy, reason)
         );
     }
+
+    public void recordFieldAssignment(String groupCode, String fieldCode, int assignedCount, long supervisorId) {
+        auditLogRepository.insert(
+                AuditEntry.forFieldAssignment(groupCode, fieldCode, assignedCount, supervisorId)
+        );
+    }
 }

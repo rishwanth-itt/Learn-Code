@@ -77,15 +77,41 @@ public class MasterDataService {
 
     public void giveAdvance(AdvanceRequest request) {
         validateAdvance(request);
-        Plucker plucker = findPluckerOrThrow(request.pluckerCode());
+        Plucker plucker = requirePlucker(request.pluckerCode());
         advanceRepository.createAdvance(
                 plucker.id(), request.amount(), request.dateGiven(), request.weeklyInstalment()
         );
     }
 
     public List<Advance> listActiveAdvances(String pluckerCode) {
-        Plucker plucker = findPluckerOrThrow(pluckerCode);
+        Plucker plucker = requirePlucker(pluckerCode);
         return advanceRepository.findActiveByPlucker(plucker.id());
+    }
+
+    public PluckerGroup requireGroup(String groupCode) {
+        return masterDataRepository.findGroupByCode(groupCode.trim().toUpperCase())
+                .orElseThrow(() -> new ValidationException("Plucker group not found: " + groupCode));
+    }
+
+    public PluckerGroup requireGroupById(long groupId) {
+        return masterDataRepository.findAllGroups().stream()
+                .filter(g -> g.id() == groupId)
+                .findFirst()
+                .orElseThrow(() -> new ValidationException("Plucker group not found for id: " + groupId));
+    }
+
+    public Plucker requirePlucker(String pluckerCode) {
+        return masterDataRepository.findPluckerByCode(pluckerCode.trim())
+                .orElseThrow(() -> new ValidationException("Plucker not found: " + pluckerCode));
+    }
+
+    public Field requireActiveField(String fieldCode) {
+        Field field = masterDataRepository.findFieldByCode(fieldCode.trim().toUpperCase())
+                .orElseThrow(() -> new ValidationException("Field not found: " + fieldCode));
+        if (!field.active()) {
+            throw new ValidationException("Field is inactive: " + field.fieldCode());
+        }
+        return field;
     }
 
     public List<String> getWageRuleOrder() {
@@ -135,10 +161,5 @@ public class MasterDataService {
         if (request.weeklyInstalment().compareTo(request.amount()) > 0) {
             throw new ValidationException("Weekly instalment cannot exceed advance amount.");
         }
-    }
-
-    private Plucker findPluckerOrThrow(String pluckerCode) {
-        return masterDataRepository.findPluckerByCode(pluckerCode.trim())
-                .orElseThrow(() -> new ValidationException("Plucker not found: " + pluckerCode));
     }
 }

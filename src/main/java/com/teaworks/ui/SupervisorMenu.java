@@ -6,9 +6,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class SupervisorMenu {
 
+    private final SupervisorDailyMenu supervisorDailyMenu;
     private final SecretChangePrompt secretChangePrompt;
 
-    public SupervisorMenu(SecretChangePrompt secretChangePrompt) {
+    public SupervisorMenu(SupervisorDailyMenu supervisorDailyMenu, SecretChangePrompt secretChangePrompt) {
+        this.supervisorDailyMenu = supervisorDailyMenu;
         this.secretChangePrompt = secretChangePrompt;
     }
 
@@ -16,11 +18,11 @@ public class SupervisorMenu {
         boolean running = true;
         while (running) {
             System.out.println("\n------- SUPERVISOR MENU (" + supervisor.getFullName() + ") -------");
-            System.out.println("1. Open Work Day & Roll Call [Day 4]");
-            System.out.println("2. Assign Fields [Day 4]");
+            System.out.println("1. Open Work Day & Roll Call");
+            System.out.println("2. Assign Fields");
             System.out.println("3. Enter Weighment [Day 5]");
             System.out.println("4. Correct Same-Day Weighment [Day 5]");
-            System.out.println("5. Close Day [Day 4]");
+            System.out.println("5. Close Day");
             System.out.println("6. Change Own Password");
             System.out.println("7. Logout");
             int choice = reader.readInt("Enter choice: ");
@@ -30,7 +32,10 @@ public class SupervisorMenu {
 
     private boolean handleChoice(int choice, User supervisor, ConsoleReader reader) {
         switch (choice) {
-            case 1, 2, 3, 4, 5 -> System.out.println("This module will be enabled in the upcoming days.");
+            case 1 -> supervisorDailyMenu.openWorkDayAndRollCall(supervisor, reader);
+            case 2 -> supervisorDailyMenu.assignField(supervisor, reader);
+            case 3, 4 -> System.out.println("This module will be enabled in the upcoming days.");
+            case 5 -> supervisorDailyMenu.closeDay(supervisor, reader);
             case 6 -> secretChangePrompt.run(supervisor, reader);
             case 7 -> {
                 System.out.println("Logged out.");

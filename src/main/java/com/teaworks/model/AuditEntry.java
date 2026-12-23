@@ -38,4 +38,17 @@ public record AuditEntry(
                 null, oldValue, newValue, performedBy, reason
         );
     }
+
+    public static AuditEntry forFieldAssignment(
+            String groupCode,
+            String fieldCode,
+            int assignedCount,
+            long supervisorId
+    ) {
+        return new AuditEntry(
+                AuditAction.CREATE, "field_assignments", groupCode + "->" + fieldCode,
+                null, null, "Assigned " + assignedCount + " pluckers from " + groupCode + " to " + fieldCode,
+                supervisorId, "Daily field assignment"
+        );
+    }
 }

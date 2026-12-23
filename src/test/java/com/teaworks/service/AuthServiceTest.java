@@ -38,8 +38,7 @@ class AuthServiceTest {
 
     @Test
     void logsInWithValidCredentialsAndResetsFailedAttempts() {
-        String hash = PasswordHasher.hash("manager123");
-        User manager = new ManagerUser(1L, "manager", "Arjun Nair", hash, 2, false, true);
+        User manager = managerWithAttempts(2, false);
         when(userRepository.findByUsername("manager")).thenReturn(Optional.of(manager));
 
         Session session = authService.login("manager", "manager123");
@@ -51,8 +50,7 @@ class AuthServiceTest {
 
     @Test
     void locksAccountOnThirdFailedAttempt() {
-        String hash = PasswordHasher.hash("manager123");
-        User manager = new ManagerUser(1L, "manager", "Arjun Nair", hash, 2, false, true);
+        User manager = managerWithAttempts(2, false);
         when(userRepository.findByUsername("manager")).thenReturn(Optional.of(manager));
 
         assertThrows(AuthenticationException.class, () -> authService.login("manager", "wrong"));
@@ -63,8 +61,7 @@ class AuthServiceTest {
 
     @Test
     void rejectsLoginWhenAccountIsLocked() {
-        String hash = PasswordHasher.hash("manager123");
-        User lockedUser = new ManagerUser(1L, "manager", "Arjun Nair", hash, 3, true, true);
+        User lockedUser = managerWithAttempts(3, true);
         when(userRepository.findByUsername("manager")).thenReturn(Optional.of(lockedUser));
 
         assertThrows(AuthenticationException.class, () -> authService.login("manager", "manager123"));
@@ -82,8 +79,12 @@ class AuthServiceTest {
     }
 
     @Test
-    void acceptsValidFourToSixDigitPluckerPin() {
+    void acceptsFourDigitPluckerPin() {
         assertDoesNotThrow(() -> authService.validateNewSecretFormat(Role.PLUCKER, "1004"));
+    }
+
+    @Test
+    void acceptsSixDigitPluckerPin() {
         assertDoesNotThrow(() -> authService.validateNewSecretFormat(Role.PLUCKER, "123456"));
     }
 
@@ -95,5 +96,10 @@ class AuthServiceTest {
         authService.changeSecret(plucker, "1004", "5678");
 
         verify(userRepository).updatePasswordHash(eq(4L), anyString());
+    }
+
+    private User managerWithAttempts(int attempts, boolean locked) {
+        String hash = PasswordHasher.hash("manager123");
+        return new ManagerUser(1L, "manager", "Arjun Nair", hash, attempts, locked, true);
     }
 }
