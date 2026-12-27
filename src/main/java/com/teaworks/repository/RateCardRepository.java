@@ -102,4 +102,33 @@ public class RateCardRepository {
         );
         return count != null && count > 0;
     }
+
+    public boolean isPluckerDateInsideFinalisedWeek(long pluckerId, LocalDate date) {
+        Integer count = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM wage_slips
+                WHERE plucker_id = ?
+                  AND status = 'FINALISED'
+                  AND week_start <= ?
+                  AND week_end >= ?
+                """,
+                Integer.class,
+                pluckerId, Date.valueOf(date), Date.valueOf(date)
+        );
+        return count != null && count > 0;
+    }
+
+    public Optional<SeasonType> findSeasonTypeOnDate(LocalDate date) {
+        return jdbcTemplate.query(
+                """
+                SELECT season_type
+                FROM seasons
+                WHERE start_date <= ? AND end_date >= ?
+                LIMIT 1
+                """,
+                (rs, rowNum) -> SeasonType.valueOf(rs.getString("season_type")),
+                Date.valueOf(date), Date.valueOf(date)
+        ).stream().findFirst();
+    }
 }

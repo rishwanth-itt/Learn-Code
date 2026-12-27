@@ -1,5 +1,6 @@
 package com.teaworks.repository;
 
+import com.teaworks.model.Basket;
 import com.teaworks.model.Field;
 import com.teaworks.model.NewFieldRequest;
 import com.teaworks.model.NewPluckerRequest;
@@ -168,5 +169,18 @@ public class MasterDataRepository {
                 "SELECT id FROM baskets WHERE active = TRUE ORDER BY id LIMIT 1",
                 Long.class
         );
+    }
+
+    public Optional<Basket> findBasketById(long basketId) {
+        return jdbcTemplate.query(
+                "SELECT id, basket_type, tare_weight_kg, active FROM baskets WHERE id = ?",
+                (rs, rowNum) -> new Basket(
+                        rs.getLong("id"),
+                        rs.getString("basket_type"),
+                        rs.getBigDecimal("tare_weight_kg"),
+                        rs.getBoolean("active")
+                ),
+                basketId
+        ).stream().findFirst();
     }
 }

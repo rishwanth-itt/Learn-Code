@@ -51,4 +51,18 @@ public record AuditEntry(
                 supervisorId, "Daily field assignment"
         );
     }
+
+    public static AuditEntry forLeafRejection(LeafRejectionInput input) {
+        return new AuditEntry(
+                AuditAction.LEAF_REJECTION, "weighments", String.valueOf(input.weighmentId()),
+                input.pluckerId(), null, input.rejectedDetails(), input.supervisorId(), input.reason()
+        );
+    }
+
+    public static AuditEntry forWeighmentCorrection(CorrectionAuditInput input) {
+        return new AuditEntry(
+                AuditAction.CORRECTION, "weighments", String.valueOf(input.weighmentId()),
+                input.pluckerId(), input.oldValue(), input.newValue(), input.correctedBy(), input.reason()
+        );
+    }
 }

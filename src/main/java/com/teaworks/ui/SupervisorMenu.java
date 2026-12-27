@@ -7,10 +7,16 @@ import org.springframework.stereotype.Component;
 public class SupervisorMenu {
 
     private final SupervisorDailyMenu supervisorDailyMenu;
+    private final SupervisorWeighmentMenu supervisorWeighmentMenu;
     private final SecretChangePrompt secretChangePrompt;
 
-    public SupervisorMenu(SupervisorDailyMenu supervisorDailyMenu, SecretChangePrompt secretChangePrompt) {
+    public SupervisorMenu(
+            SupervisorDailyMenu supervisorDailyMenu,
+            SupervisorWeighmentMenu supervisorWeighmentMenu,
+            SecretChangePrompt secretChangePrompt
+    ) {
         this.supervisorDailyMenu = supervisorDailyMenu;
+        this.supervisorWeighmentMenu = supervisorWeighmentMenu;
         this.secretChangePrompt = secretChangePrompt;
     }
 
@@ -20,8 +26,8 @@ public class SupervisorMenu {
             System.out.println("\n------- SUPERVISOR MENU (" + supervisor.getFullName() + ") -------");
             System.out.println("1. Open Work Day & Roll Call");
             System.out.println("2. Assign Fields");
-            System.out.println("3. Enter Weighment [Day 5]");
-            System.out.println("4. Correct Same-Day Weighment [Day 5]");
+            System.out.println("3. Enter Weighment");
+            System.out.println("4. Correct Same-Day Weighment");
             System.out.println("5. Close Day");
             System.out.println("6. Change Own Password");
             System.out.println("7. Logout");
@@ -34,7 +40,8 @@ public class SupervisorMenu {
         switch (choice) {
             case 1 -> supervisorDailyMenu.openWorkDayAndRollCall(supervisor, reader);
             case 2 -> supervisorDailyMenu.assignField(supervisor, reader);
-            case 3, 4 -> System.out.println("This module will be enabled in the upcoming days.");
+            case 3 -> supervisorWeighmentMenu.enterWeighment(supervisor, reader);
+            case 4 -> supervisorWeighmentMenu.correctSameDayWeighment(supervisor, reader);
             case 5 -> supervisorDailyMenu.closeDay(supervisor, reader);
             case 6 -> secretChangePrompt.run(supervisor, reader);
             case 7 -> {

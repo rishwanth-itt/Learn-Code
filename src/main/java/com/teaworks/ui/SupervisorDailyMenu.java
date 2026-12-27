@@ -36,7 +36,7 @@ public class SupervisorDailyMenu {
 
     public void openWorkDayAndRollCall(User supervisor, ConsoleReader reader) {
         try {
-            LocalDate date = readDateOrToday(reader);
+            LocalDate date = reader.readDateOrToday("Work date (yyyy-MM-dd, blank for today): ");
             openWorkDayIfNeeded(date, supervisor, reader);
             takeGroupRollCall(date, supervisor, reader);
         } catch (RuntimeException ex) {
@@ -46,7 +46,7 @@ public class SupervisorDailyMenu {
 
     public void assignField(User supervisor, ConsoleReader reader) {
         try {
-            LocalDate date = readDateOrToday(reader);
+            LocalDate date = reader.readDateOrToday("Work date (yyyy-MM-dd, blank for today): ");
             printDueFields(fieldAssignmentService.listDueFields(date));
             String groupCode = reader.readLine("Group code (e.g. G1): ");
             String fieldCode = reader.readLine("Field code to assign (e.g. F07): ");
@@ -62,18 +62,13 @@ public class SupervisorDailyMenu {
 
     public void closeDay(User supervisor, ConsoleReader reader) {
         try {
-            LocalDate date = readDateOrToday(reader);
+            LocalDate date = reader.readDateOrToday("Work date (yyyy-MM-dd, blank for today): ");
             String division = reader.readLine("Division (e.g. North): ");
             workDayService.closeWorkDay(date, division, supervisor.getId());
             System.out.println("Work day closed for " + division + " on " + date + ".");
         } catch (RuntimeException ex) {
             System.out.println("Error: " + ex.getMessage());
         }
-    }
-
-    private LocalDate readDateOrToday(ConsoleReader reader) {
-        String raw = reader.readLine("Work date (yyyy-MM-dd, blank for today): ");
-        return raw.isBlank() ? LocalDate.now() : LocalDate.parse(raw);
     }
 
     private void openWorkDayIfNeeded(LocalDate date, User supervisor, ConsoleReader reader) {

@@ -2,8 +2,12 @@ package com.teaworks.service;
 
 import com.teaworks.model.AuditAction;
 import com.teaworks.model.AuditEntry;
+import com.teaworks.model.AuditLogFilter;
+import com.teaworks.model.AuditLogView;
 import com.teaworks.repository.AuditLogRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class AuditService {
@@ -39,5 +43,17 @@ public class AuditService {
         auditLogRepository.insert(
                 AuditEntry.forFieldAssignment(groupCode, fieldCode, assignedCount, supervisorId)
         );
+    }
+
+    public void recordLeafRejection(AuditEntry entry) {
+        auditLogRepository.insert(entry);
+    }
+
+    public void recordWeighmentCorrection(AuditEntry entry) {
+        auditLogRepository.insert(entry);
+    }
+
+    public List<AuditLogView> searchAuditLog(AuditLogFilter filter) {
+        return auditLogRepository.search(filter);
     }
 }

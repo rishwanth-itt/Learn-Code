@@ -1,5 +1,6 @@
 package com.teaworks.ui;
 
+import java.time.LocalDate;
 import java.util.Scanner;
 
 public final class ConsoleReader {
@@ -20,5 +21,10 @@ public final class ConsoleReader {
                 System.out.println("Please enter a valid number.");
             }
         }
+    }
+
+    public LocalDate readDateOrToday(String prompt) {
+        String raw = readLine(prompt);
+        return raw.isBlank() ? LocalDate.now() : LocalDate.parse(raw);
     }
 }

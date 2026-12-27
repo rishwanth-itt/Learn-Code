@@ -25,6 +25,15 @@ public class FieldAssignmentRepository {
         return count != null && count > 0;
     }
 
+    public boolean isPluckerAssignedToFieldOnDate(LocalDate workDate, long pluckerId, long fieldId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM field_assignments WHERE work_date = ? AND plucker_id = ? AND field_id = ?",
+                Integer.class,
+                Date.valueOf(workDate), pluckerId, fieldId
+        );
+        return count != null && count > 0;
+    }
+
     public void create(FieldAssignmentEntry entry) {
         jdbcTemplate.update(
                 """

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class AttendanceRepository {
@@ -53,5 +54,13 @@ public class AttendanceRepository {
                 ATTENDANCE_MAPPER,
                 Date.valueOf(workDate), groupId
         );
+    }
+
+    public Optional<AttendanceStatus> findStatusByPluckerAndDate(LocalDate workDate, long pluckerId) {
+        return jdbcTemplate.query(
+                "SELECT status FROM attendance WHERE work_date = ? AND plucker_id = ?",
+                (rs, rowNum) -> AttendanceStatus.valueOf(rs.getString("status")),
+                Date.valueOf(workDate), pluckerId
+        ).stream().findFirst();
     }
 }
