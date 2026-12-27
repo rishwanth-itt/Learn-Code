@@ -85,6 +85,18 @@ public class MasterDataRepository {
         );
     }
 
+    public List<Plucker> findAllActivePluckers() {
+        return jdbcTemplate.query(
+                """
+                SELECT id, plucker_code, user_id, full_name, group_id, default_basket_id, join_date, active
+                FROM pluckers
+                WHERE active = TRUE
+                ORDER BY plucker_code
+                """,
+                PLUCKER_MAPPER
+        );
+    }
+
     public Optional<Plucker> findPluckerByCode(String pluckerCode) {
         return jdbcTemplate.query(
                 """

@@ -52,4 +52,11 @@ public class AdvanceRepository {
                 pluckerId
         );
     }
+
+    public void updateBalance(long advanceId, BigDecimal newBalance, AdvanceStatus status) {
+        jdbcTemplate.update(
+                "UPDATE advances SET balance = ?, status = ? WHERE id = ?",
+                newBalance, status.name(), advanceId
+        );
+    }
 }

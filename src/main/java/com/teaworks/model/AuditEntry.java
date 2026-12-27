@@ -65,4 +65,12 @@ public record AuditEntry(
                 input.pluckerId(), input.oldValue(), input.newValue(), input.correctedBy(), input.reason()
         );
     }
+
+    public static AuditEntry forFinaliseWeek(String weekRange, int slipCount, long clerkId) {
+        return new AuditEntry(
+                AuditAction.FINALISE, "wage_slips", weekRange,
+                null, "status=DRAFT", "status=FINALISED (" + slipCount + " slips)",
+                clerkId, "Weekly payroll finalised"
+        );
+    }
 }

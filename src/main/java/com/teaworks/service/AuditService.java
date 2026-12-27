@@ -53,6 +53,10 @@ public class AuditService {
         auditLogRepository.insert(entry);
     }
 
+    public void record(AuditEntry entry) {
+        auditLogRepository.insert(entry);
+    }
+
     public List<AuditLogView> searchAuditLog(AuditLogFilter filter) {
         return auditLogRepository.search(filter);
     }
