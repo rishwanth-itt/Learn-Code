@@ -73,4 +73,11 @@ public record AuditEntry(
                 clerkId, "Weekly payroll finalised"
         );
     }
+
+    public static AuditEntry forRecheckEvent(RecheckAuditInput input) {
+        return new AuditEntry(
+                input.action(), "recheck_requests", input.requestCode(),
+                input.pluckerId(), null, input.details(), input.actorId(), input.reason()
+        );
+    }
 }

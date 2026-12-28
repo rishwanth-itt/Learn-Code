@@ -72,6 +72,10 @@ public class WeighmentCorrectionService {
         return applyCorrection(existing, request);
     }
 
+    public Weighment applyVerifiedCorrection(Weighment existing, WeighmentCorrectionRequest request) {
+        return applyCorrection(existing, request);
+    }
+
     private Weighment applyCorrection(Weighment existing, WeighmentCorrectionRequest request) {
         validateCorrectionReason(request.correctionReason());
         weighmentValidator.validateGrossWithinMax(request.newGrossKg());

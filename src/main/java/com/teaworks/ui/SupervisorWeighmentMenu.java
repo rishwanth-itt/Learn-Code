@@ -65,13 +65,19 @@ public class SupervisorWeighmentMenu {
         String pluckerCode = reader.readLine("Plucker ID: ");
         printWeighmentList(weighmentService.listPluckerWeighments(pluckerCode, date));
         long id = reader.readInt("Weighment ID to correct: ");
+        return promptCorrectionDetails(id, userId, reader);
+    }
+
+    public WeighmentCorrectionRequest promptCorrectionDetails(long weighmentId, long userId, ConsoleReader reader) {
         BigDecimal newGross = new BigDecimal(reader.readLine("New gross weight (kg): "));
         BigDecimal newRejected = new BigDecimal(reader.readLine("New rejected leaf (kg): "));
         String rejectionReason = newRejected.compareTo(BigDecimal.ZERO) > 0
                 ? reader.readLine("Rejection reason: ")
                 : "";
         String correctionReason = reader.readLine("Reason for correction: ");
-        return new WeighmentCorrectionRequest(id, newGross, newRejected, rejectionReason, correctionReason, userId);
+        return new WeighmentCorrectionRequest(
+                weighmentId, newGross, newRejected, rejectionReason, correctionReason, userId
+        );
     }
 
     private void printSummary(WeighmentSummary s) {

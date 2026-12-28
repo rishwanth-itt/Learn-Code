@@ -8,17 +8,20 @@ public class ManagerMenu {
 
     private final UserManagementMenu userManagementMenu;
     private final MasterDataMenu masterDataMenu;
+    private final ManagerRecheckMenu managerRecheckMenu;
     private final AuditLogMenu auditLogMenu;
     private final SecretChangePrompt secretChangePrompt;
 
     public ManagerMenu(
             UserManagementMenu userManagementMenu,
             MasterDataMenu masterDataMenu,
+            ManagerRecheckMenu managerRecheckMenu,
             AuditLogMenu auditLogMenu,
             SecretChangePrompt secretChangePrompt
     ) {
         this.userManagementMenu = userManagementMenu;
         this.masterDataMenu = masterDataMenu;
+        this.managerRecheckMenu = managerRecheckMenu;
         this.auditLogMenu = auditLogMenu;
         this.secretChangePrompt = secretChangePrompt;
     }
@@ -37,7 +40,7 @@ public class ManagerMenu {
         System.out.println("1. Manage Users (List / Create / Unlock / Status)");
         System.out.println("2. Master Data (Fields, Rates, Advances)");
         System.out.println("3. Wage Rule Order");
-        System.out.println("4. Re-check Requests [Day 7]");
+        System.out.println("4. Re-check Requests");
         System.out.println("5. Reports [Day 8]");
         System.out.println("6. Audit Log");
         System.out.println("7. Change Own Password");
@@ -49,7 +52,8 @@ public class ManagerMenu {
             case 1 -> userManagementMenu.show(manager, reader);
             case 2 -> masterDataMenu.show(reader);
             case 3 -> masterDataMenu.manageWageRuleOrder(reader);
-            case 4, 5 -> System.out.println("This module will be enabled in the upcoming days.");
+            case 4 -> managerRecheckMenu.show(manager, reader);
+            case 5 -> System.out.println("This module will be enabled in the upcoming days.");
             case 6 -> auditLogMenu.show(reader);
             case 7 -> secretChangePrompt.run(manager, reader);
             case 8 -> {

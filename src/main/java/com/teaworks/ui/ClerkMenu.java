@@ -8,15 +8,18 @@ public class ClerkMenu {
 
     private final ClerkWageMenu clerkWageMenu;
     private final ClerkWeighmentMenu clerkWeighmentMenu;
+    private final ClerkRecheckMenu clerkRecheckMenu;
     private final SecretChangePrompt secretChangePrompt;
 
     public ClerkMenu(
             ClerkWageMenu clerkWageMenu,
             ClerkWeighmentMenu clerkWeighmentMenu,
+            ClerkRecheckMenu clerkRecheckMenu,
             SecretChangePrompt secretChangePrompt
     ) {
         this.clerkWageMenu = clerkWageMenu;
         this.clerkWeighmentMenu = clerkWeighmentMenu;
+        this.clerkRecheckMenu = clerkRecheckMenu;
         this.secretChangePrompt = secretChangePrompt;
     }
 
@@ -27,9 +30,10 @@ public class ClerkMenu {
             System.out.println("1. Run Weekly Wages");
             System.out.println("2. Review / Finalise Draft Slips");
             System.out.println("3. Correct Closed-Day Weighment");
-            System.out.println("4. Export Wage Slips (TXT / CSV)");
-            System.out.println("5. Change Own Password");
-            System.out.println("6. Logout");
+            System.out.println("4. Process Approved Re-checks");
+            System.out.println("5. Export Wage Slips (TXT / CSV)");
+            System.out.println("6. Change Own Password");
+            System.out.println("7. Logout");
             int choice = reader.readInt("Enter choice: ");
             running = handleChoice(choice, clerk, reader);
         }
@@ -40,9 +44,10 @@ public class ClerkMenu {
             case 1 -> clerkWageMenu.runWeeklyWages(clerk, reader);
             case 2 -> clerkWageMenu.reviewAndFinalise(clerk, reader);
             case 3 -> clerkWeighmentMenu.correctClosedDayWeighment(clerk, reader);
-            case 4 -> clerkWageMenu.exportSlips(reader);
-            case 5 -> secretChangePrompt.run(clerk, reader);
-            case 6 -> {
+            case 4 -> clerkRecheckMenu.processApprovedRechecks(clerk, reader);
+            case 5 -> clerkWageMenu.exportSlips(reader);
+            case 6 -> secretChangePrompt.run(clerk, reader);
+            case 7 -> {
                 System.out.println("Logged out.");
                 return false;
             }

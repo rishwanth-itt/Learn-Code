@@ -35,6 +35,24 @@ public class WageSlipRepository {
             rs.getBigDecimal("amount")
     );
 
+    private static final RowMapper<WageSlip> SLIP_MAPPER = (rs, rowNum) -> new WageSlip(
+            rs.getLong("id"),
+            rs.getLong("plucker_id"),
+            rs.getString("plucker_code"),
+            rs.getString("full_name"),
+            rs.getString("group_code"),
+            rs.getDate("week_start").toLocalDate(),
+            rs.getDate("week_end").toLocalDate(),
+            rs.getBigDecimal("days_present"),
+            rs.getBigDecimal("total_net_kg"),
+            rs.getBigDecimal("net_payable"),
+            rs.getBigDecimal("advance_instalment_due"),
+            rs.getBigDecimal("advance_recovered"),
+            rs.getBigDecimal("advance_balance_after"),
+            WageSlipStatus.valueOf(rs.getString("status")),
+            List.of()
+    );
+
     private final JdbcTemplate jdbcTemplate;
 
     public WageSlipRepository(JdbcTemplate jdbcTemplate) {
@@ -221,23 +239,7 @@ public class WageSlipRepository {
                 WHERE ws.week_start = ?
                 ORDER BY p.plucker_code
                 """,
-                (rs, rowNum) -> new WageSlip(
-                        rs.getLong("id"),
-                        rs.getLong("plucker_id"),
-                        rs.getString("plucker_code"),
-                        rs.getString("full_name"),
-                        rs.getString("group_code"),
-                        rs.getDate("week_start").toLocalDate(),
-                        rs.getDate("week_end").toLocalDate(),
-                        rs.getBigDecimal("days_present"),
-                        rs.getBigDecimal("total_net_kg"),
-                        rs.getBigDecimal("net_payable"),
-                        rs.getBigDecimal("advance_instalment_due"),
-                        rs.getBigDecimal("advance_recovered"),
-                        rs.getBigDecimal("advance_balance_after"),
-                        WageSlipStatus.valueOf(rs.getString("status")),
-                        List.of()
-                ),
+                SLIP_MAPPER,
                 Date.valueOf(weekStart)
         );
         return headers.stream().map(this::withLines).toList();
@@ -247,6 +249,24 @@ public class WageSlipRepository {
         return findSlipsByWeek(weekStart).stream()
                 .filter(s -> s.pluckerId() == pluckerId)
                 .findFirst();
+    }
+
+    public List<WageSlip> findSlipsByPlucker(long pluckerId) {
+        List<WageSlip> headers = jdbcTemplate.query(
+                """
+                SELECT ws.id, ws.plucker_id, p.plucker_code, p.full_name, g.group_code,
+                       ws.week_start, ws.week_end, ws.days_present, ws.total_net_kg, ws.net_payable,
+                       ws.advance_instalment_due, ws.advance_recovered, ws.advance_balance_after, ws.status
+                FROM wage_slips ws
+                JOIN pluckers p ON p.id = ws.plucker_id
+                JOIN plucker_groups g ON g.id = p.group_id
+                WHERE ws.plucker_id = ?
+                ORDER BY ws.week_start DESC
+                """,
+                SLIP_MAPPER,
+                pluckerId
+        );
+        return headers.stream().map(this::withLines).toList();
     }
 
     public void finaliseWeek(LocalDate weekStart, long clerkId) {

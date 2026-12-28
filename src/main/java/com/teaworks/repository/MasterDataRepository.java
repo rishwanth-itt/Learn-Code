@@ -109,6 +109,18 @@ public class MasterDataRepository {
         ).stream().findFirst();
     }
 
+    public Optional<Plucker> findPluckerByUserId(long userId) {
+        return jdbcTemplate.query(
+                """
+                SELECT id, plucker_code, user_id, full_name, group_id, default_basket_id, join_date, active
+                FROM pluckers
+                WHERE user_id = ?
+                """,
+                PLUCKER_MAPPER,
+                userId
+        ).stream().findFirst();
+    }
+
     public void createPlucker(NewPluckerRequest request) {
         jdbcTemplate.update(
                 """
