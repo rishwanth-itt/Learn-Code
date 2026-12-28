@@ -12,6 +12,7 @@ import com.teaworks.repository.WageSlipRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PluckerSelfService {
@@ -30,8 +31,12 @@ public class PluckerSelfService {
         this.wageSlipRepository = wageSlipRepository;
     }
 
+    public Optional<Plucker> findPluckerForUser(long userId) {
+        return masterDataRepository.findPluckerByUserId(userId);
+    }
+
     public Plucker requirePluckerForUser(long userId) {
-        return masterDataRepository.findPluckerByUserId(userId)
+        return findPluckerForUser(userId)
                 .orElseThrow(() -> new ValidationException("No plucker profile linked to this user."));
     }
 

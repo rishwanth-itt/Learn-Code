@@ -1,11 +1,13 @@
 package com.teaworks.ui;
 
 import com.teaworks.model.PluckerAttendanceView;
+import com.teaworks.model.PluckerDashboard;
 import com.teaworks.model.PluckerWeighmentView;
 import com.teaworks.model.RaiseRecheckInput;
 import com.teaworks.model.RecheckRequestView;
 import com.teaworks.model.User;
 import com.teaworks.model.WageSlip;
+import com.teaworks.service.DashboardService;
 import com.teaworks.service.PluckerSelfService;
 import com.teaworks.service.RecheckService;
 import com.teaworks.util.WageSlipExporter;
@@ -17,17 +19,20 @@ import java.util.List;
 @Component
 public class PluckerMenu {
 
+    private final DashboardService dashboardService;
     private final PluckerSelfService selfService;
     private final RecheckService recheckService;
     private final WageSlipExporter slipExporter;
     private final SecretChangePrompt secretChangePrompt;
 
     public PluckerMenu(
+            DashboardService dashboardService,
             PluckerSelfService selfService,
             RecheckService recheckService,
             WageSlipExporter slipExporter,
             SecretChangePrompt secretChangePrompt
     ) {
+        this.dashboardService = dashboardService;
         this.selfService = selfService;
         this.recheckService = recheckService;
         this.slipExporter = slipExporter;
@@ -37,7 +42,7 @@ public class PluckerMenu {
     public void show(User plucker, ConsoleReader reader) {
         boolean running = true;
         while (running) {
-            System.out.println("\n------- MY RECORDS (" + plucker.getUsername() + " - " + plucker.getFullName() + ") -------");
+            printDashboardHeader(plucker);
             System.out.println("1. My Attendance & Assignments");
             System.out.println("2. My Weighments");
             System.out.println("3. My Wage Slips");
@@ -47,6 +52,18 @@ public class PluckerMenu {
             int choice = reader.readInt("Enter choice: ");
             running = handleChoice(choice, plucker, reader);
         }
+    }
+
+    private void printDashboardHeader(User plucker) {
+        System.out.println("\n------- MY RECORDS (" + plucker.getUsername() + " - " + plucker.getFullName() + ") -------");
+        dashboardService.findPluckerDashboard(plucker.getId(), LocalDate.now())
+                .ifPresent(this::printDashboardSummary);
+    }
+
+    private void printDashboardSummary(PluckerDashboard d) {
+        String lastSlip = d.lastSlipAmount().map(amt -> "Rs " + amt).orElse("None yet");
+        System.out.printf("Today: %s kg / %s kg target | Last slip: %s%n",
+                d.todayNetKg(), d.todayTargetKg(), lastSlip);
     }
 
     private boolean handleChoice(int choice, User plucker, ConsoleReader reader) {

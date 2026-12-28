@@ -19,9 +19,11 @@ import java.util.List;
 public class MasterDataMenu {
 
     private final MasterDataService masterDataService;
+    private final MasterDataExtraMenu extraMenu;
 
-    public MasterDataMenu(MasterDataService masterDataService) {
+    public MasterDataMenu(MasterDataService masterDataService, MasterDataExtraMenu extraMenu) {
         this.masterDataService = masterDataService;
+        this.extraMenu = extraMenu;
     }
 
     public void show(ConsoleReader reader) {
@@ -31,7 +33,11 @@ public class MasterDataMenu {
         System.out.println("3. View rate cards");
         System.out.println("4. Add new rate card");
         System.out.println("5. Give advance to plucker");
-        System.out.println("6. Back");
+        System.out.println("6. Pluckers (List / Add)");
+        System.out.println("7. Seasons (List / Add)");
+        System.out.println("8. Baskets (List / Add)");
+        System.out.println("9. System Settings");
+        System.out.println("10. Back");
         int choice = reader.readInt("Enter choice: ");
         handleChoice(choice, reader);
     }
@@ -62,7 +68,11 @@ public class MasterDataMenu {
                 case 3 -> viewRates(reader);
                 case 4 -> addRate(reader);
                 case 5 -> giveAdvance(reader);
-                case 6 -> { }
+                case 6 -> extraMenu.managePluckers(reader);
+                case 7 -> extraMenu.manageSeasons(reader);
+                case 8 -> extraMenu.manageBaskets(reader);
+                case 9 -> extraMenu.manageSettings(reader);
+                case 10 -> { }
                 default -> System.out.println("Invalid choice.");
             }
         } catch (RuntimeException ex) {

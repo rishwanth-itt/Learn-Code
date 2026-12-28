@@ -1,11 +1,16 @@
 package com.teaworks.ui;
 
+import com.teaworks.model.ManagerDashboard;
 import com.teaworks.model.User;
+import com.teaworks.service.DashboardService;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
 
 @Component
 public class ManagerMenu {
 
+    private final DashboardService dashboardService;
     private final UserManagementMenu userManagementMenu;
     private final MasterDataMenu masterDataMenu;
     private final ManagerRecheckMenu managerRecheckMenu;
@@ -14,6 +19,7 @@ public class ManagerMenu {
     private final SecretChangePrompt secretChangePrompt;
 
     public ManagerMenu(
+            DashboardService dashboardService,
             UserManagementMenu userManagementMenu,
             MasterDataMenu masterDataMenu,
             ManagerRecheckMenu managerRecheckMenu,
@@ -21,6 +27,7 @@ public class ManagerMenu {
             AuditLogMenu auditLogMenu,
             SecretChangePrompt secretChangePrompt
     ) {
+        this.dashboardService = dashboardService;
         this.userManagementMenu = userManagementMenu;
         this.masterDataMenu = masterDataMenu;
         this.managerRecheckMenu = managerRecheckMenu;
@@ -39,7 +46,10 @@ public class ManagerMenu {
     }
 
     private void printHeader(User manager) {
+        ManagerDashboard d = dashboardService.getManagerDashboard(LocalDate.now());
         System.out.println("\n------- MANAGER MENU (" + manager.getFullName() + ") -------");
+        System.out.printf("Pending re-checks: %d | Overdue fields: %d | Last week wage total: Rs %s%n",
+                d.pendingRechecks(), d.overdueFields(), d.lastWeekWageTotal());
         System.out.println("1. Manage Users (List / Create / Unlock / Status)");
         System.out.println("2. Master Data (Fields, Rates, Advances)");
         System.out.println("3. Wage Rule Order");

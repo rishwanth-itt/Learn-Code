@@ -1,20 +1,27 @@
 package com.teaworks.ui;
 
+import com.teaworks.model.SupervisorDashboard;
 import com.teaworks.model.User;
+import com.teaworks.service.DashboardService;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
 
 @Component
 public class SupervisorMenu {
 
+    private final DashboardService dashboardService;
     private final SupervisorDailyMenu supervisorDailyMenu;
     private final SupervisorWeighmentMenu supervisorWeighmentMenu;
     private final SecretChangePrompt secretChangePrompt;
 
     public SupervisorMenu(
+            DashboardService dashboardService,
             SupervisorDailyMenu supervisorDailyMenu,
             SupervisorWeighmentMenu supervisorWeighmentMenu,
             SecretChangePrompt secretChangePrompt
     ) {
+        this.dashboardService = dashboardService;
         this.supervisorDailyMenu = supervisorDailyMenu;
         this.supervisorWeighmentMenu = supervisorWeighmentMenu;
         this.secretChangePrompt = secretChangePrompt;
@@ -23,7 +30,10 @@ public class SupervisorMenu {
     public void show(User supervisor, ConsoleReader reader) {
         boolean running = true;
         while (running) {
+            SupervisorDashboard d = dashboardService.getSupervisorDashboard(LocalDate.now());
             System.out.println("\n------- SUPERVISOR MENU (" + supervisor.getFullName() + ") -------");
+            System.out.printf("Date: %s | Present: %d | Leaf today: %s kg | Fields due: %d%n",
+                    d.today(), d.pluckersPresent(), d.kgSoFar(), d.fieldsDue());
             System.out.println("1. Open Work Day & Roll Call");
             System.out.println("2. Assign Fields");
             System.out.println("3. Enter Weighment");

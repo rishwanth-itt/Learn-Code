@@ -1,10 +1,11 @@
 package com.teaworks.model;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 public record NewPluckerRequest(
         String pluckerCode,
-        Long userId,
+        Optional<Long> userId,
         String fullName,
         long groupId,
         long defaultBasketId,

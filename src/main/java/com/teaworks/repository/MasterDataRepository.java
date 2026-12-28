@@ -4,13 +4,17 @@ import com.teaworks.model.Basket;
 import com.teaworks.model.Field;
 import com.teaworks.model.NewFieldRequest;
 import com.teaworks.model.NewPluckerRequest;
+import com.teaworks.model.NewSeasonRequest;
 import com.teaworks.model.Plucker;
 import com.teaworks.model.PluckerGroup;
+import com.teaworks.model.Season;
+import com.teaworks.model.SeasonType;
 import com.teaworks.model.YieldCategory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +54,13 @@ public class MasterDataRepository {
                 rs.getBoolean("active")
         );
     };
+
+    private static final RowMapper<Basket> BASKET_MAPPER = (rs, rowNum) -> new Basket(
+            rs.getLong("id"),
+            rs.getString("basket_type"),
+            rs.getBigDecimal("tare_weight_kg"),
+            rs.getBoolean("active")
+    );
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -128,7 +139,7 @@ public class MasterDataRepository {
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 request.pluckerCode(),
-                request.userId(),
+                request.userId().orElse(null),
                 request.fullName(),
                 request.groupId(),
                 request.defaultBasketId(),
@@ -198,13 +209,43 @@ public class MasterDataRepository {
     public Optional<Basket> findBasketById(long basketId) {
         return jdbcTemplate.query(
                 "SELECT id, basket_type, tare_weight_kg, active FROM baskets WHERE id = ?",
-                (rs, rowNum) -> new Basket(
-                        rs.getLong("id"),
-                        rs.getString("basket_type"),
-                        rs.getBigDecimal("tare_weight_kg"),
-                        rs.getBoolean("active")
-                ),
+                BASKET_MAPPER,
                 basketId
         ).stream().findFirst();
+    }
+
+    public List<Basket> findAllBaskets() {
+        return jdbcTemplate.query(
+                "SELECT id, basket_type, tare_weight_kg, active FROM baskets ORDER BY id",
+                BASKET_MAPPER
+        );
+    }
+
+    public void createBasket(String basketType, BigDecimal tareWeightKg) {
+        jdbcTemplate.update(
+                "INSERT INTO baskets (basket_type, tare_weight_kg, active) VALUES (?, ?, TRUE)",
+                basketType, tareWeightKg
+        );
+    }
+
+    public List<Season> findAllSeasons() {
+        return jdbcTemplate.query(
+                "SELECT id, name, season_type, start_date, end_date FROM seasons ORDER BY start_date",
+                (rs, rowNum) -> new Season(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        SeasonType.valueOf(rs.getString("season_type")),
+                        rs.getDate("start_date").toLocalDate(),
+                        rs.getDate("end_date").toLocalDate()
+                )
+        );
+    }
+
+    public void createSeason(NewSeasonRequest request) {
+        jdbcTemplate.update(
+                "INSERT INTO seasons (name, season_type, start_date, end_date) VALUES (?, ?, ?, ?)",
+                request.name(), request.seasonType().name(),
+                Date.valueOf(request.startDate()), Date.valueOf(request.endDate())
+        );
     }
 }
