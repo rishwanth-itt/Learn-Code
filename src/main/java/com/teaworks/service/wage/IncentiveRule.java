@@ -1,18 +1,15 @@
 package com.teaworks.service.wage;
 
-import com.teaworks.model.AttendanceStatus;
 import com.teaworks.model.DailyPluckSummary;
 import com.teaworks.model.RateCard;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 @Component
 public class IncentiveRule extends WageRule {
 
     public static final String CODE = "INCENTIVE";
-    private static final BigDecimal HALF_DIVISOR = new BigDecimal("2");
 
     @Override
     public String ruleCode() {
@@ -43,9 +40,7 @@ public class IncentiveRule extends WageRule {
     }
 
     private BigDecimal computeExtraKg(DailyPluckSummary day, RateCard rate) {
-        BigDecimal target = day.attendanceStatus() == AttendanceStatus.HALF_DAY
-                ? rate.dailyTargetKg().divide(HALF_DIVISOR, MONEY_SCALE, RoundingMode.HALF_UP)
-                : rate.dailyTargetKg();
+        BigDecimal target = rate.effectiveTarget(day.attendanceStatus());
         BigDecimal diff = day.netKg().subtract(target);
         return diff.compareTo(BigDecimal.ZERO) > 0 ? diff : BigDecimal.ZERO;
     }

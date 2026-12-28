@@ -2,6 +2,7 @@ package com.teaworks.ui;
 
 import com.teaworks.model.User;
 import com.teaworks.model.WageSlip;
+import com.teaworks.service.WageFinalisationService;
 import com.teaworks.service.WageRunService;
 import com.teaworks.util.WageSlipExporter;
 import org.springframework.stereotype.Component;
@@ -14,10 +15,16 @@ import java.util.List;
 public class ClerkWageMenu {
 
     private final WageRunService wageRunService;
+    private final WageFinalisationService finalisationService;
     private final WageSlipExporter slipExporter;
 
-    public ClerkWageMenu(WageRunService wageRunService, WageSlipExporter slipExporter) {
+    public ClerkWageMenu(
+            WageRunService wageRunService,
+            WageFinalisationService finalisationService,
+            WageSlipExporter slipExporter
+    ) {
         this.wageRunService = wageRunService;
+        this.finalisationService = finalisationService;
         this.slipExporter = slipExporter;
     }
 
@@ -96,7 +103,7 @@ public class ClerkWageMenu {
     }
 
     private void finaliseAll(LocalDate weekStart, User clerk) {
-        int count = wageRunService.finaliseWeek(weekStart, clerk.getId());
+        int count = finalisationService.finaliseWeek(weekStart, clerk.getId());
         System.out.println("Finalised and locked " + count + " wage slips for week starting " + weekStart + ".");
     }
 

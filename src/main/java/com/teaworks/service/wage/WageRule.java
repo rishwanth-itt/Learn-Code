@@ -21,12 +21,9 @@ public abstract class WageRule {
     public abstract void apply(WageCalculationContext context);
 
     protected RateCard requireRate(DailyPluckSummary day, String pluckerCode) {
-        if (day.rateCard() == null) {
-            throw new ValidationException(
-                    "ERROR at " + pluckerCode + ": no base rate valid on " + formatDate(day.workDate())
-            );
-        }
-        return day.rateCard();
+        return day.rateCard().orElseThrow(() -> new ValidationException(
+                "ERROR at " + pluckerCode + ": no base rate valid on " + formatDate(day.workDate())
+        ));
     }
 
     protected BigDecimal scaleMoney(BigDecimal value) {

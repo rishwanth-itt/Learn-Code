@@ -110,7 +110,7 @@ class WageCalculatorTest {
     void throwsNamedPluckerErrorWhenBaseRateMissingMatchingExample7() {
         LocalDate dec12 = LocalDate.of(2026, 12, 12);
         List<DailyPluckSummary> days = List.of(
-                new DailyPluckSummary(dec12, AttendanceStatus.PRESENT, new BigDecimal("20.00"), null)
+                new DailyPluckSummary(dec12, AttendanceStatus.PRESENT, new BigDecimal("20.00"), Optional.empty())
         );
         WageCalculationContext ctx = contextFor("P1205", dec12, days, List.of(), Optional.empty());
 
@@ -149,7 +149,7 @@ class WageCalculatorTest {
     }
 
     private DailyPluckSummary day(LocalDate date, String netKg, RateCard rate) {
-        return new DailyPluckSummary(date, AttendanceStatus.PRESENT, new BigDecimal(netKg), rate);
+        return new DailyPluckSummary(date, AttendanceStatus.PRESENT, new BigDecimal(netKg), Optional.of(rate));
     }
 
     private WageCalculationContext contextFor(

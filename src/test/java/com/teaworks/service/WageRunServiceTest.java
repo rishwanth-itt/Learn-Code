@@ -51,16 +51,21 @@ class WageRunServiceTest {
     private AuditService auditService;
 
     private WageRunService wageRunService;
+    private WageFinalisationService finalisationService;
 
     @BeforeEach
     void setUp() {
+        WageWeekPolicy weekPolicy = new WageWeekPolicy(settingsRepository);
         MasterDataService masterDataService = new MasterDataService(
                 masterDataRepository, rateCardRepository, advanceRepository, settingsRepository
         );
         WageCalculator calculator = new WageCalculator(List.of(new BaseWageRule(), new MinimumWageRule()));
         wageRunService = new WageRunService(
-                masterDataRepository, masterDataService, rateCardRepository,
-                advanceRepository, settingsRepository, wageSlipRepository, calculator, auditService
+                weekPolicy, masterDataRepository, masterDataService, rateCardRepository,
+                advanceRepository, settingsRepository, wageSlipRepository, calculator
+        );
+        finalisationService = new WageFinalisationService(
+                weekPolicy, wageSlipRepository, advanceRepository, auditService
         );
     }
 
@@ -104,7 +109,7 @@ class WageRunServiceTest {
         when(wageSlipRepository.countPendingRechecksForWeek(MONDAY_DEC_07, saturday)).thenReturn(0);
         when(advanceRepository.findActiveByPlucker(3L)).thenReturn(List.of(adv));
 
-        wageRunService.finaliseWeek(MONDAY_DEC_07, 3L);
+        finalisationService.finaliseWeek(MONDAY_DEC_07, 3L);
 
         verify(advanceRepository).updateBalance(1L, BigDecimal.ZERO, AdvanceStatus.CLOSED);
         verify(wageSlipRepository).finaliseWeek(MONDAY_DEC_07, 3L);

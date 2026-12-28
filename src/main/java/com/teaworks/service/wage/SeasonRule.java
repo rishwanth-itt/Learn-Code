@@ -41,7 +41,8 @@ public class SeasonRule extends WageRule {
     private Optional<RateCard> resolveHighestBonusRate(WageCalculationContext context) {
         return context.dailySummaries().stream()
                 .map(DailyPluckSummary::rateCard)
-                .filter(rate -> rate != null && rate.seasonBonusPct().compareTo(BigDecimal.ZERO) > 0)
+                .flatMap(Optional::stream)
+                .filter(rate -> rate.seasonBonusPct().compareTo(BigDecimal.ZERO) > 0)
                 .max(Comparator.comparing(RateCard::seasonBonusPct));
     }
 }

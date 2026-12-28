@@ -3,7 +3,6 @@ package com.teaworks.ui;
 import com.teaworks.model.AssignFieldRequest;
 import com.teaworks.model.AttendanceRecord;
 import com.teaworks.model.AttendanceStatus;
-import com.teaworks.model.DueField;
 import com.teaworks.model.OpenWorkDayRequest;
 import com.teaworks.model.RollCallExceptionRequest;
 import com.teaworks.model.User;
@@ -23,15 +22,18 @@ public class SupervisorDailyMenu {
     private final WorkDayService workDayService;
     private final RollCallService rollCallService;
     private final FieldAssignmentService fieldAssignmentService;
+    private final DueFieldPrinter dueFieldPrinter;
 
     public SupervisorDailyMenu(
             WorkDayService workDayService,
             RollCallService rollCallService,
-            FieldAssignmentService fieldAssignmentService
+            FieldAssignmentService fieldAssignmentService,
+            DueFieldPrinter dueFieldPrinter
     ) {
         this.workDayService = workDayService;
         this.rollCallService = rollCallService;
         this.fieldAssignmentService = fieldAssignmentService;
+        this.dueFieldPrinter = dueFieldPrinter;
     }
 
     public void openWorkDayAndRollCall(User supervisor, ConsoleReader reader) {
@@ -47,7 +49,8 @@ public class SupervisorDailyMenu {
     public void assignField(User supervisor, ConsoleReader reader) {
         try {
             LocalDate date = reader.readDateOrToday("Work date (yyyy-MM-dd, blank for today): ");
-            printDueFields(fieldAssignmentService.listDueFields(date));
+            System.out.println("\n--- FIELDS DUE (OVERDUE FIRST) ---");
+            dueFieldPrinter.print(fieldAssignmentService.listDueFields(date));
             String groupCode = reader.readLine("Group code (e.g. G1): ");
             String fieldCode = reader.readLine("Field code to assign (e.g. F07): ");
             int count = fieldAssignmentService.assignGroupToField(
@@ -113,22 +116,6 @@ public class SupervisorDailyMenu {
         System.out.printf("%-10s %-20s %-10s%n", "Plucker", "Name", "Status");
         for (AttendanceRecord r : records) {
             System.out.printf("%-10s %-20s %-10s%n", r.pluckerCode(), r.fullName(), r.status());
-        }
-    }
-
-    private void printDueFields(List<DueField> dueFields) {
-        System.out.println("\n--- FIELDS DUE (OVERDUE FIRST) ---");
-        if (dueFields.isEmpty()) {
-            System.out.println("No fields are due or overdue on this date.");
-            return;
-        }
-        System.out.printf("%-8s %-8s %-8s %-18s%n", "Field", "Yield", "Area", "Status");
-        for (DueField df : dueFields) {
-            String status = df.isOverdue()
-                    ? "OVERDUE (" + df.overdueDays() + " days)"
-                    : "DUE TODAY";
-            System.out.printf("%-8s %-8s %-8s %-18s%n",
-                    df.field().fieldCode(), df.field().yieldCategory(), df.field().areaHectares(), status);
         }
     }
 }

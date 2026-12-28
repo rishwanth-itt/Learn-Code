@@ -9,7 +9,6 @@ import com.teaworks.model.LeafRejectionInput;
 import com.teaworks.model.NetWeightBreakdown;
 import com.teaworks.model.NetWeightInput;
 import com.teaworks.model.Plucker;
-import com.teaworks.model.RateCard;
 import com.teaworks.model.SeasonType;
 import com.teaworks.model.Weighment;
 import com.teaworks.model.WeighmentRequest;
@@ -25,15 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public class WeighmentService {
-
-    private static final BigDecimal HALF_DIVISOR = new BigDecimal("2");
-    private static final int SCALE = 2;
 
     private final MasterDataService masterDataService;
     private final MasterDataRepository masterDataRepository;
@@ -172,12 +167,8 @@ public class WeighmentService {
 
     private BigDecimal resolveDailyTarget(LocalDate workDate, AttendanceStatus attendance) {
         SeasonType season = rateCardRepository.findSeasonTypeOnDate(workDate).orElse(SeasonType.NORMAL);
-        BigDecimal fullTarget = rateCardRepository.findValidRateOnDate(season, workDate)
-                .map(RateCard::dailyTargetKg)
+        return rateCardRepository.findValidRateOnDate(season, workDate)
+                .map(rate -> rate.effectiveTarget(attendance))
                 .orElse(BigDecimal.ZERO);
-        if (attendance == AttendanceStatus.HALF_DAY) {
-            return fullTarget.divide(HALF_DIVISOR, SCALE, RoundingMode.HALF_UP);
-        }
-        return fullTarget;
     }
 }
